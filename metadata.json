@@ -1,0 +1,6 @@
+{
+  "name": "Cyber Dragon Super Puff: Neural Cortex & Dragon 9 Media Suite",
+  "description": "Walking, talking 3D Cyber Dragon spokesman, Gemini AI speech & voice synthesis, 432Hz Solfeggio harmonics, 1080p lunar math calculator, and sovereign mesh stage broadcast.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
