@@ -12,17 +12,22 @@ export const Audio432Engine: React.FC<Audio432EngineProps> = ({ onStateChange })
   const [volume, setVolume] = useState(0.25);
   const [harmonicPreset, setHarmonicPreset] = useState<'432' | '1080' | '720' | '528'>('432');
   const visualizerCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onStateChangeRef = useRef(onStateChange);
+
+  useEffect(() => {
+    onStateChangeRef.current = onStateChange;
+  }, [onStateChange]);
 
   const toggleAudio = () => {
     const nextState = audioEngine.toggle432HzSynth(frequency, 'sine');
     setIsPlaying(nextState);
-    onStateChange?.(nextState, frequency);
+    onStateChangeRef.current?.(nextState, frequency);
   };
 
   useEffect(() => {
     audioEngine.setFrequency(frequency);
-    onStateChange?.(isPlaying, frequency);
-  }, [frequency, isPlaying, onStateChange]);
+    onStateChangeRef.current?.(isPlaying, frequency);
+  }, [frequency, isPlaying]);
 
   const handlePresetChange = (preset: '432' | '1080' | '720' | '528') => {
     setHarmonicPreset(preset);

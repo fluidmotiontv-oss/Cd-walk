@@ -15,6 +15,7 @@ class CyberAudioEngine {
   private animationFrameId: number | null = null;
   private callbacks: Set<AudioAnalysisCallback> = new Set();
   private dataArray: Uint8Array | null = null;
+  private timeDomainArray: Uint8Array | null = null;
   private isSynthPlaying = false;
   private currentFrequency = 432;
 
@@ -23,10 +24,11 @@ class CyberAudioEngine {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     this.ctx = new AudioCtx({ sampleRate: 44100 });
     this.analyser = this.ctx.createAnalyser();
-    this.analyser.fftSize = 128;
+    this.analyser.fftSize = 256;
     this.analyser.smoothingTimeConstant = 0.8;
     const bufferLength = this.analyser.frequencyBinCount;
     this.dataArray = new Uint8Array(bufferLength);
+    this.timeDomainArray = new Uint8Array(this.analyser.fftSize);
     this.startAnalysisLoop();
   }
 
@@ -210,6 +212,43 @@ class CyberAudioEngine {
 
   public getIsSynthPlaying() {
     return this.isSynthPlaying;
+  }
+
+  public getCurrentFrequency() {
+    return this.currentFrequency;
+  }
+
+  public getRealtimeSnapshot(): {
+    frequencyBins: number[];
+    timeDomain: number[];
+    frequencyHz: number;
+    isSynthPlaying: boolean;
+    sampleRate: number;
+  } {
+    const sampleRate = this.ctx?.sampleRate ?? 44100;
+    if (!this.analyser || !this.dataArray || !this.timeDomainArray) {
+      return {
+        frequencyBins: [],
+        timeDomain: [],
+        frequencyHz: this.currentFrequency,
+        isSynthPlaying: this.isSynthPlaying,
+        sampleRate,
+      };
+    }
+
+    this.analyser.getByteFrequencyData(this.dataArray as Uint8Array<ArrayBuffer>);
+    this.analyser.getByteTimeDomainData(this.timeDomainArray as Uint8Array<ArrayBuffer>);
+
+    const frequencyBins = Array.from(this.dataArray, (v) => v / 255);
+    const timeDomain = Array.from(this.timeDomainArray, (v) => (v - 128) / 128);
+
+    return {
+      frequencyBins,
+      timeDomain,
+      frequencyHz: this.currentFrequency,
+      isSynthPlaying: this.isSynthPlaying,
+      sampleRate,
+    };
   }
 }
 

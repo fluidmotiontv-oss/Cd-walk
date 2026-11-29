@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { TopBar } from './components/TopBar';
 import { CyberDragonSuperPuffStage } from './components/CyberDragonSuperPuffStage';
 import { Audio432Engine } from './components/Audio432Engine';
+import { HarmonicVisualizer } from './components/HarmonicVisualizer';
 import { VoiceGeneratorStudio } from './components/VoiceGeneratorStudio';
 import { ScriptStudioTab } from './components/ScriptStudioTab';
 import { AssetManifestTab } from './components/AssetManifestTab';
@@ -47,7 +48,13 @@ export default function App() {
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [isAudioPlaying432, setIsAudioPlaying432] = useState<boolean>(false);
+  const [activeFrequency, setActiveFrequency] = useState<number>(432);
   const [isConnected, setIsConnected] = useState<boolean>(false);
+
+  const handleAudioStateChange = useCallback((isPlaying: boolean, frequency: number) => {
+    setIsAudioPlaying432(isPlaying);
+    setActiveFrequency(frequency);
+  }, []);
 
   // Telemetry
   const [telemetry, setTelemetry] = useState<SomaticTelemetry>({
@@ -195,7 +202,7 @@ export default function App() {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         {/* 432Hz Synthesizer Control Bar */}
         <Audio432Engine
-          onStateChange={(isPlaying) => setIsAudioPlaying432(isPlaying)}
+          onStateChange={handleAudioStateChange}
         />
 
         {/* 3D Walking & Talking Cyber Dragon Super Puff Stage */}
@@ -206,6 +213,12 @@ export default function App() {
               activeAssetId={selectedAssetId}
               isSpeaking={isSpeaking}
               onSelectAsset={(id) => setSelectedAssetId(id)}
+            />
+
+            {/* D3 Real-Time Harmonic Wave Visualizer */}
+            <HarmonicVisualizer
+              isPlaying={isAudioPlaying432}
+              frequency={activeFrequency}
             />
 
             {/* Script & Voice Quick Controls under 3D stage */}
